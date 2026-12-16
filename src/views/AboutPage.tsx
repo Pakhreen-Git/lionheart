@@ -28,6 +28,7 @@ export function AboutPage() {
             <img
               src="/assets/lionheart/team-director-portrait-868x1024.jpg"
               alt="Seumanu Isaiah Matāfai — Founder & Director"
+              decoding="async"
               className="lh-photo block w-full aspect-[4/5] object-cover"
             />
           </div>
@@ -114,6 +115,7 @@ export function AboutPage() {
                     src={member.image}
                     alt={member.alt}
                     loading="lazy"
+                    decoding="async"
                     className="lh-photo block w-full aspect-square object-cover"
                   />
                 </div>

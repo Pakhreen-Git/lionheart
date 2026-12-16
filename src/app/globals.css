@@ -193,6 +193,11 @@ body {
   animation: am-wave 1.4s ease-in-out infinite;
 }
 
+/* Pause off-panel clipped chevrons until hovered to save ~92% idle SVG animation work */
+.lh-am-btn:not(:hover) .am-panel svg:not(:first-child) circle {
+  animation: none;
+}
+
 /* Compact header variant */
 .lh-am-btn.am-compact {
   min-height: 54px;

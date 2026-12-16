@@ -341,6 +341,7 @@ export function HomePage() {
                   src={photo.src}
                   alt={photo.alt}
                   loading="lazy"
+                  decoding="async"
                   className="lh-photo block w-full aspect-[4/5] object-cover"
                 />
               </div>
@@ -398,6 +399,7 @@ export function HomePage() {
                 src="/assets/lionheart/team-director-portrait-868x1024.jpg"
                 alt="Seumanu Isaiah Matāfai — Founder and Director of Dunamis"
                 loading="lazy"
+                decoding="async"
                 className="lh-photo block w-full aspect-[4/5] object-cover"
               />
             </div>

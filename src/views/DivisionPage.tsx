@@ -42,6 +42,7 @@ export function DivisionPage({ division }: DivisionPageProps) {
             <img
               src={division.image}
               alt={division.name}
+              decoding="async"
               className="lh-photo block w-full aspect-[21/9] max-h-[620px] object-cover"
             />
           </div>

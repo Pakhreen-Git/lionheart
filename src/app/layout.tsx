@@ -31,6 +31,13 @@ export default function RootLayout({
   return (
     <html lang="en-NZ">
       <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/assets/animate-vid/hero-poster.webp"
+          type="image/webp"
+          fetchPriority="high"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

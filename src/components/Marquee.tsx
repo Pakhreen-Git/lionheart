@@ -71,6 +71,7 @@ export function LogoMarquee({ logos, onLight = true }: LogoMarqueeProps) {
             src={logo.src}
             alt={`${logo.name} logo`}
             loading="lazy"
+            decoding="async"
             className={`h-[52px] md:h-[84px] w-auto object-contain transition-all duration-300 ${
               onLight
                 ? 'grayscale brightness-[0.36] opacity-90 hover:grayscale-0 hover:brightness-100 hover:opacity-100'

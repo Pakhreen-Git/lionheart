@@ -71,6 +71,7 @@ export function ServiceDetailPage({ service }: ServiceDetailPageProps) {
             <img
               src={service.image}
               alt={service.h1}
+              decoding="async"
               className="lh-photo block w-full aspect-[4/3] object-cover"
             />
           </div>

@@ -13,10 +13,13 @@ interface RadialDotFieldProps {
   children: React.ReactNode;
 }
 
+const RADIUS = 230;
+const RADIUS_SQ = RADIUS * RADIUS;
+
 /**
  * Reproduces Lionheart's signature dotted background and cursor-reactive radial dot bloom:
  * - Regular 20px-spaced individual dots (no connecting grid lines)
- * - SVG mask protecting text nodes from dot overlap (or top/bottom fade on marquee bands)
+ * - Lazy, viewport-aware SVG mask protecting text nodes from dot overlap (zero off-screen reflows)
  * - Pointer-reactive HiDPI canvas rendering larger red dots (#e01926, or #fff on red bands)
  *   around the cursor centre, fading radius and opacity smoothly towards a 230px edge.
  */
@@ -48,15 +51,22 @@ export function RadialDotField({
     );
 
     let pendingMask = 0;
+    let resizeDebounce: number | null = null;
     let disposed = false;
+    let isNearViewport = false;
+    let lastW = 0;
+    let lastH = 0;
 
-    const protectText = () => {
+    const protectText = (force = false) => {
       pendingMask = 0;
-      if (disposed || !host || !layer) return;
+      if (disposed || !host || !layer || !isNearViewport) return;
       const box = layer.getBoundingClientRect();
       const w = Math.ceil(box.width);
       const h = Math.ceil(box.height);
       if (!w || !h) return;
+      if (!force && w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
 
       const holes: string[] = [];
       const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
@@ -100,36 +110,48 @@ export function RadialDotField({
       layer.style.webkitMaskImage = url;
     };
 
-    const refreshMask = () => {
-      if (!pendingMask) {
-        pendingMask = requestAnimationFrame(protectText);
-      }
+    const refreshMask = (force = false) => {
+      if (!isNearViewport || pendingMask) return;
+      pendingMask = requestAnimationFrame(() => protectText(force));
     };
 
     let resizeObserver: ResizeObserver | null = null;
     let intersectionObserver: IntersectionObserver | null = null;
-    let lateTimer: number | null = null;
 
     if (variant === 'marquee') {
       const grad = 'linear-gradient(black, transparent 18%, transparent 82%, black)';
       layer.style.maskImage = grad;
       layer.style.webkitMaskImage = grad;
     } else {
-      resizeObserver = new ResizeObserver(refreshMask);
-      resizeObserver.observe(host);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(refreshMask);
-      }
-      host.addEventListener('pointerenter', refreshMask);
-      host.addEventListener('focusin', refreshMask);
-      intersectionObserver = new IntersectionObserver((entries) => {
-        if (entries[0]?.isIntersecting) {
-          refreshMask();
-          lateTimer = window.setTimeout(refreshMask, 850);
-        }
+      resizeObserver = new ResizeObserver(() => {
+        if (!isNearViewport) return;
+        if (resizeDebounce) window.clearTimeout(resizeDebounce);
+        resizeDebounce = window.setTimeout(() => {
+          resizeDebounce = null;
+          refreshMask(false);
+        }, 120);
       });
+      resizeObserver.observe(host);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (isNearViewport) refreshMask(true);
+        });
+      }
+
+      // Defer expensive text-mask TreeWalker until section is near viewport
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isNearViewport = entry.isIntersecting;
+          if (isNearViewport) {
+            refreshMask(false);
+          }
+        },
+        { rootMargin: '250px 0px' }
+      );
       intersectionObserver.observe(host);
-      refreshMask();
     }
 
     // Cursor-reactive radial dot bloom canvas
@@ -167,17 +189,23 @@ export function RadialDotField({
 
       const left = 20 * Math.round(x / 20) - 240;
       const top = 20 * Math.round(y / 20) - 240;
-      canvas.style.transform = `translate(${left}px, ${top}px)`;
+      canvas.style.transform = `translate3d(${left}px, ${top}px, 0)`;
 
       ctx.clearRect(0, 0, 480, 480);
       ctx.fillStyle = isRed ? '#ffffff' : '#e01926';
 
       for (let i = 10; i < 480; i += 20) {
+        const dx = left + i - x;
+        const dxSq = dx * dx;
+        if (dxSq >= RADIUS_SQ) continue;
+
         for (let j = 10; j < 480; j += 20) {
-          const dx = left + i - x;
           const dy = top + j - y;
-          const dist = Math.hypot(dx, dy);
-          const falloff = Math.max(0, 1 - dist / 230);
+          const distSq = dxSq + dy * dy;
+          if (distSq >= RADIUS_SQ) continue;
+
+          const dist = Math.sqrt(distSq);
+          const falloff = 1 - dist / RADIUS;
           const k = a * falloff * falloff;
           if (k < 0.012) continue;
 
@@ -206,9 +234,9 @@ export function RadialDotField({
           canvas = null;
           return;
         }
-        const scale = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = 480 * scale;
-        canvas.height = 480 * scale;
+        const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(480 * scale);
+        canvas.height = Math.round(480 * scale);
         ctx.scale(scale, scale);
         layer.appendChild(canvas);
         x = tx;
@@ -236,11 +264,9 @@ export function RadialDotField({
       disposed = true;
       if (pendingMask) cancelAnimationFrame(pendingMask);
       if (frame) cancelAnimationFrame(frame);
-      if (lateTimer) clearTimeout(lateTimer);
+      if (resizeDebounce) clearTimeout(resizeDebounce);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
-      host.removeEventListener('pointerenter', refreshMask);
-      host.removeEventListener('focusin', refreshMask);
       host.removeEventListener('pointermove', onPointerMove);
       host.removeEventListener('pointerleave', reset);
       host.removeEventListener('pointercancel', reset);
