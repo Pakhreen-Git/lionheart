@@ -4,7 +4,7 @@ out/
 build/
 dist/
 coverage/
-data/
+/data/
 next-env.d.ts
 .DS_Store
 *.log

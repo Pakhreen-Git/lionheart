@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -233,7 +234,9 @@ export async function POST(request: NextRequest) {
     ipHash,
   };
 
-  const dataDir = path.resolve(process.cwd(), 'data');
+  const dataDir = process.env.VERCEL
+    ? path.resolve(os.tmpdir(), 'lionheart-data')
+    : path.resolve(process.cwd(), 'data');
   const enquiriesFile = path.resolve(dataDir, 'enquiries.jsonl');
 
   try {
