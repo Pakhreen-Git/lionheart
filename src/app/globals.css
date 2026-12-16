@@ -1,0 +1,425 @@
+@import "tailwindcss";
+
+:root {
+  --lh-red: #E10A14;
+  --lh-deep: #7A0008;
+  --lh-ink: #0A0A0B;
+  --lh-light: #F2F1EE;
+  --lh-silver: #D8D8D8;
+  --lh-muted: #A6A6AA;
+  --lh-line: rgba(216, 216, 216, 0.14);
+  --lh-line-light: rgba(10, 10, 11, 0.16);
+  --lh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --lh-edge: 24px;
+  --lh-space: clamp(64px, 7.5vw, 104px);
+  --lh-block: clamp(32px, 3.5vw, 48px);
+  --lh-inset: clamp(24px, 2.5vw, 32px);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --lh-edge: 20px;
+    --lh-space: 56px;
+    --lh-block: 28px;
+  }
+}
+
+html,
+body {
+  background-color: var(--lh-ink);
+  color: #ffffff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: clip;
+  scroll-behavior: auto;
+}
+
+.font-display {
+  font-family: 'Saira', sans-serif;
+}
+
+.lh-stretch {
+  font-stretch: 112%;
+}
+
+/* Container matching original max-width: 1280px */
+.lh-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+/* Hero subtle edge grid overlay */
+.lh-hero-grid-overlay {
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.048) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.048) 1px, transparent 1px);
+  background-size: clamp(68px, 8vw, 128px) clamp(68px, 8vw, 128px);
+  background-position: center top;
+  mask-image: linear-gradient(90deg, #000, transparent 42%, transparent 58%, #000);
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 42%, transparent 58%, #000);
+}
+
+/* Subpage hero architectural grid */
+.lh-pagehero-grid {
+  --lh-grid-step: clamp(68px, 8vw, 128px);
+  --lh-grid-line: rgba(255, 255, 255, 0.048);
+  background-color: var(--lh-ink);
+  background-image:
+    linear-gradient(to right, var(--lh-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lh-grid-line) 1px, transparent 1px);
+  background-size: var(--lh-grid-step) var(--lh-grid-step);
+  background-position: center top;
+}
+
+/* ===== Radial Dotted Field (faithful recreation of original Lionheart dot grid + cursor canvas) ===== */
+.lh-field {
+  isolation: isolate;
+  position: relative;
+}
+
+.lh-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  background: radial-gradient(circle at center, var(--dot-tone) 1px, transparent 1.35px) 0 0 / 20px 20px;
+}
+
+.lh-dots > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  width: 480px;
+  height: 480px;
+  will-change: transform;
+}
+
+/* ===== Anti-Metal Signature CTA Buttons ===== */
+.lh-am-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 64px;
+  padding: 0 32px 0 80px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: #141416;
+  color: #ffffff;
+  border: 1px solid rgba(216, 216, 216, 0.18);
+  font-family: 'Saira', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s;
+}
+
+.lh-am-btn:hover {
+  border-color: rgba(216, 216, 216, 0.35);
+}
+
+.lh-am-btn:active {
+  transform: scale(0.98);
+}
+
+.lh-am-btn:focus-visible {
+  outline: 3px solid #E10A14;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #ffffff;
+}
+
+.lh-am-btn .am-label {
+  position: relative;
+  z-index: 3;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.lh-am-btn .am-panel {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: 52px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-left: 17px;
+  overflow: hidden;
+  background: #E10A14;
+  border-radius: 1px;
+  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lh-am-btn:not(:hover) .am-panel {
+  transition-duration: 140ms;
+}
+
+.lh-am-btn:hover .am-panel {
+  width: calc(100% - 10px);
+}
+
+.lh-am-btn:hover .am-label {
+  opacity: 0;
+}
+
+.lh-am-btn:focus-visible .am-label {
+  opacity: 1;
+}
+
+.lh-am-btn:focus-visible .am-panel {
+  width: 52px;
+}
+
+.lh-am-btn .am-panel svg {
+  flex: none;
+  overflow: visible;
+  width: 17px;
+  height: 19px;
+}
+
+.lh-am-btn .am-panel circle {
+  fill: #ffffff;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: am-wave 1.4s ease-in-out infinite;
+}
+
+/* Compact header variant */
+.lh-am-btn.am-compact {
+  min-height: 54px;
+  padding: 0 26px 0 66px;
+  font-size: 14px;
+}
+
+.lh-am-btn.am-compact .am-panel {
+  width: 44px;
+  padding-left: 13px;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+}
+
+.lh-am-btn.am-compact:hover .am-panel {
+  width: calc(100% - 8px);
+}
+
+.lh-am-btn.am-compact:focus-visible .am-panel {
+  width: 44px;
+}
+
+/* Ghost variant (on dark) */
+.lh-am-btn.am-ghost {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(216, 216, 216, 0.32);
+}
+
+.lh-am-btn.am-ghost .am-panel {
+  background: #D8D8D8;
+}
+
+.lh-am-btn.am-ghost .am-panel circle {
+  fill: #0A0A0B;
+}
+
+/* Solid dark on light section */
+.lh-am-btn.am-on-light {
+  background: #0A0A0B;
+  border-color: #0A0A0B;
+  color: #ffffff;
+}
+
+/* Ghost on light section */
+.lh-am-btn.am-ghost-light {
+  background: transparent;
+  color: #0A0A0B;
+  border-color: rgba(10, 10, 11, 0.3);
+}
+
+.lh-am-btn.am-ghost-light .am-panel {
+  background: #0A0A0B;
+}
+
+.lh-am-btn.am-ghost-light .am-panel circle {
+  fill: #ffffff;
+}
+
+@keyframes am-wave {
+  0%, 70%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .lh-am-btn:hover .am-label {
+    opacity: 1;
+  }
+  .lh-am-btn:hover .am-panel {
+    width: 52px;
+  }
+  .lh-am-btn.am-compact:hover .am-panel {
+    width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-am-btn .am-panel circle {
+    animation: none;
+    opacity: 1;
+  }
+  .lh-am-btn .am-panel,
+  .lh-am-btn .am-label {
+    transition: none;
+  }
+}
+
+/* ===== Infinite Marquees ===== */
+.lh-mq-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 40px;
+  animation: lhmq 40s linear infinite;
+}
+
+.lh-mq-logos .lh-mq-track {
+  gap: 72px;
+  animation-duration: 55s;
+}
+
+.lh-marquee:hover .lh-mq-track {
+  animation-play-state: paused;
+}
+
+.lh-marquee-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.75);
+}
+
+@keyframes lhmq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .lh-marquee:hover .lh-mq-track {
+    animation-play-state: running;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-mq-track {
+    animation: none;
+  }
+}
+
+/* ===== Slide-In Hover Tiles, Division Rows, and Cards ===== */
+.lh-wipe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.lh-wipe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.lh-wipe:not(:hover)::before {
+  transition-duration: 140ms;
+}
+
+.lh-wipe:hover::before {
+  transform: scaleX(1);
+}
+
+.lh-wipe-dark::before {
+  background: #17171a;
+}
+
+.lh-wipe-light::before {
+  background: #ffffff;
+}
+
+.lh-wipe-edge::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--lh-red);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.lh-wipe-edge:not(:hover)::after {
+  transition-duration: 140ms;
+}
+
+.lh-wipe-edge:hover::after {
+  transform: scaleY(1);
+}
+
+/* Hero service picker tiles faster ease */
+.lh-pk-wipe::before {
+  transition: transform 0.14s ease-out;
+}
+.lh-pk-wipe:hover::before {
+  transition-duration: 0.25s;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .lh-wipe:hover::before {
+    transform: scaleX(0);
+  }
+  .lh-wipe-edge:hover::after {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-wipe::before,
+  .lh-wipe-edge::after {
+    transition: none;
+  }
+}
+
+/* Editorial photo tone matching original .lh-img */
+.lh-photo {
+  filter: saturate(0.85) contrast(1.05);
+  transition: filter 0.4s var(--lh-ease);
+}
+
+.lh-photo:hover {
+  filter: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .lh-photo:hover {
+    filter: saturate(0.85) contrast(1.05);
+  }
+}

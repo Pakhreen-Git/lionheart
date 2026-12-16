@@ -1,0 +1,6 @@
+{
+  "name": "Lionheart Group New Zealand",
+  "description": "Licensed protection, asset recovery, private investigations and executive transport across Auckland. Part of Lionheart Group NZ Limited.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
