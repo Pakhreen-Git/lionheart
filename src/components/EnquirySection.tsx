@@ -64,12 +64,12 @@ export function EnquirySection({
       const controller = new AbortController();
       const timeoutId = window.setTimeout(() => controller.abort(), 25000);
 
-      const res = await fetch('/api/enquiry', {
+      const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           service,
-          person,
+          name: person,
           phone,
           email,
           area,
@@ -80,9 +80,9 @@ export function EnquirySection({
       });
 
       window.clearTimeout(timeoutId);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (res.ok && data.reference) {
+      if (res.ok && data.ok) {
         setPerson('');
         setPhone('');
         setEmail('');
@@ -91,11 +91,13 @@ export function EnquirySection({
         setWebsite('');
         setDone(true);
         setStatusMessage(
-          `Thank you. We received your enquiry. Your reference is ${data.reference}. For urgent help, call 0800 386 267.`
+          data.reference
+            ? `Thank you. We received your enquiry. Your reference is ${data.reference}. For urgent help, call 0800 386 267.`
+            : 'Thank you. We received your enquiry. For urgent help, call 0800 386 267.'
         );
       } else {
         setStatusMessage(
-          data.code === 'enquiry'
+          data.code === 'enquiry' && typeof data.message === 'string'
             ? data.message
             : 'Please try again or call 0800 386 267.'
         );
