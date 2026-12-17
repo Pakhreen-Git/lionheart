@@ -1,20 +1,28 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Lionheart Group Website
 
-# Run and deploy your AI Studio app
+## Architecture
 
-This contains everything you need to run your app locally.
+The project uses a headless WordPress architecture.
 
-View your app in AI Studio: https://ai.studio/apps/2f0dbac2-9d79-4365-90b1-d241d75da584
+- **Frontend:** Next.js, React and TypeScript.
+- **Backend:** WordPress with the custom Lionheart Enquiries plugin.
+- **Communication:** WordPress REST API.
+- **Database:** MySQL (managed by WordPress).
 
-## Run Locally
+### How it works
 
-**Prerequisites:**  Node.js
+- Next.js handles the public website, design, animations and enquiry form.
+- WordPress stores and manages customer enquiries.
+- Next.js sends enquiry submissions through a server-side API route (`/api/enquiries`).
+- WordPress provides the administration dashboard for viewing and managing enquiries.
+- The Next.js `/login` page redirects clients to WordPress administration.
 
+The frontend and backend are independently hosted and can be migrated to different hosting providers.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Environment Variables
+
+Create a `.env.local` file in the project root.
+
+```env
+WORDPRESS_API_URL=https://YOUR_WORDPRESS_DOMAIN
+WORDPRESS_ADMIN_URL=https://YOUR_WORDPRESS_DOMAIN/wp-admin/
